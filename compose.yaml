@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: 'postgres:18'
+    environment:
+      - 'POSTGRES_DB=readlater'
+      - 'POSTGRES_PASSWORD=secret'
+      - 'POSTGRES_USER=readlater'
+    ports:
+      - '5432'
