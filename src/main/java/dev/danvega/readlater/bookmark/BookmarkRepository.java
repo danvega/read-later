@@ -9,6 +9,6 @@ public interface BookmarkRepository extends ListCrudRepository<Bookmark, Long> {
 
     List<Bookmark> findByReadFalse();
 
-    @Query("SELECT * FROM bookmark WHERE tags LIKE '%' || :tag || '%'")
+    @Query("SELECT * FROM bookmark WHERE :tag = ANY(string_to_array(tags, ','))")
     List<Bookmark> findByTag(String tag);
 }
