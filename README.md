@@ -6,7 +6,7 @@ A tiny read-later bookmark API — the companion repo for the **Steps of AI Adop
 
 This app is deliberately small: one entity, a REST API, a service layer. The app is not the point —
 it's the codebase we use to climb [Boris Cherny's Steps of AI Adoption](https://x.com/bcherny/status/2077929379661844559),
-from one carefully-babysat AI agent to a trusted parallel fleet. Each step of the climb is a git tag,
+from one carefully babysat AI agent to a trusted parallel fleet. Each step of the climb is a git tag,
 so you can check out any point and follow along.
 
 ## The ladder
