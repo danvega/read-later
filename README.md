@@ -1,48 +1,58 @@
-# read-later — Step 1: Assisted
+# read-later
 
-> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
-> Previous: `step-00-gated` · Next: `step-02-parallel`
+A tiny read-later bookmark API — the companion repo for the **Steps of AI Adoption** video.
 
-## Where you are
+📺 Watch the video: _coming soon_
 
-One engineer, one agent: a fast pair programmer. You run one session at a time, plan
-mode on, and you review almost every change before it merges. A change that used to fill
-an afternoon becomes something you finish between meetings.
+This app is deliberately small: one entity, a REST API, a service layer. The app is not the point —
+it's the codebase we use to climb [Boris Cherny's Steps of AI Adoption](https://x.com/bcherny/status/2077929379661844559),
+from copy-pasting out of a chat window to a trusted parallel fleet. Each step is a branch. Every
+branch README answers the same three questions: where you are, what the bottleneck is, and what
+you build to move up.
 
-The history on this branch tells the honest version. The agent added find-by-tag with a
-`LIKE '%java%'` query, so searching `java` also matched `javascript`. No test caught it,
-because no test covered the query. A human reading the diff caught it. The next commit
-is the fix.
+## The ladder
 
-## The bottleneck
+| Branch | Step | The bottleneck there |
+|--------|------|----------------------|
+| `step-00-gated` | Step 0 — Gated | You are the transport layer between a chat window and the repo |
+| `step-01-assisted` | Step 1 — Assisted | Your attention: one agent, and you verify everything (this branch ends by building the verify loop that unlocks Step 2) |
+| `step-02-parallel` | Step 2 — Parallel | Reviewing output: the fleet writes more than you can read, so the gates do the first pass |
+| `step-03-autonomy` | Step 3 — Supervised autonomy | Trust in the loop: work happens while nobody watches |
 
-Your attention. The agent already took the typing; what it can't take yet is the
-checking. You are the verification loop, and there is only one of you. Work is
-synchronous: you sit and watch instead of moving to the next task. That's the ceiling
-of this step, not a failure.
+Step 4 (AI-native: steering by intent, agents kicking off agents) has no branch. We're not
+there yet, and that's the honest part of the map.
 
-## Moving to Step 2
+`main` holds the finished code. Each branch holds the app as it stood at the end of that step.
 
-You need three things before you can trust more than one agent at a time, and the last
-commits on this branch build them:
+## Running it
 
-- **A self-verification loop you trust.** `BookmarkApiIntegrationTest` runs every
-  endpoint against a real Postgres via Testcontainers. `tagSearchMatchesWholeTagsOnly`
-  is the test that would have caught the bug above. `./mvnw verify` green now means the
-  API works.
-- **A definition of done agents follow.** `CLAUDE.md`: verify passes, never weaken a
-  test, no merge without an independent review pass.
-- **CI as the floor.** The same verify runs on every push, for humans and agents alike.
-
-Then: run more than one agent, auto mode on, and let the gates do the first pass.
-
-```bash
-git switch step-02-parallel
-```
-
-## Run it
+Requires Java 25+ and Docker (Postgres runs via Docker Compose, started automatically).
 
 ```bash
 ./mvnw spring-boot:run
-./mvnw verify   # Docker required from this branch on (Testcontainers)
 ```
+
+The API lives at `http://localhost:8080/api/bookmarks`:
+
+```bash
+# save something to read later
+curl -X POST localhost:8080/api/bookmarks \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://spring.io/blog", "title": "Spring Blog", "tags": "java,spring"}'
+
+# what's still unread?
+curl "localhost:8080/api/bookmarks?unread=true"
+
+# mark it read
+curl -X PATCH localhost:8080/api/bookmarks/1/read
+```
+
+## Following along
+
+```bash
+git switch step-00-gated   # start where the video starts
+./mvnw verify              # green on every branch — that's the rule
+```
+
+You are not behind. You are at a step. Find the branch that matches how you work with AI today,
+read its bottleneck, and build what it says to move up. The ladder is a map, not a scoreboard.
