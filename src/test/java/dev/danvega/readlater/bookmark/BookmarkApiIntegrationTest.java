@@ -1,0 +1,125 @@
+package dev.danvega.readlater.bookmark;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/**
+ * The honest test suite: every endpoint against a real Postgres.
+ * If ./mvnw verify is green, the API works. That is the whole guardrail.
+ */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class BookmarkApiIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18");
+
+    @LocalServerPort
+    int port;
+
+    @Autowired
+    BookmarkRepository repository;
+
+    RestTestClient client;
+
+    @BeforeEach
+    void setUp() {
+        repository.deleteAll();
+        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
+    }
+
+    @Test
+    void createsABookmarkAndReadsItBack() {
+        client.post().uri("/api/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new BookmarkController.CreateBookmarkRequest(
+                        "https://spring.io/blog", "Spring Blog", "java,spring"))
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.title").isEqualTo("Spring Blog")
+                .jsonPath("$.read").isEqualTo(false);
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1);
+    }
+
+    @Test
+    void tagSearchMatchesWholeTagsOnly() {
+        // the test that would have caught the Step 1 bug:
+        // tag=java must not match a bookmark tagged javascript
+        create("https://spring.io", "Spring", "java,spring");
+        create("https://developer.mozilla.org", "MDN", "javascript,web");
+
+        client.get().uri("/api/bookmarks?tag=java").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("Spring");
+    }
+
+    @Test
+    void unreadFilterExcludesReadBookmarks() {
+        create("https://spring.io", "Spring", null);
+        create("https://danvega.dev", "Dan's blog", null);
+
+        var id = repository.findAll().getFirst().id();
+        client.patch().uri("/api/bookmarks/" + id + "/read").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.read").isEqualTo(true);
+
+        client.get().uri("/api/bookmarks?unread=true").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1);
+    }
+
+    @Test
+    void missingBookmarkReturns404() {
+        client.get().uri("/api/bookmarks/999").exchange()
+                .expectStatus().isNotFound();
+    }
+
+    @Test
+    void blankUrlIsRejected() {
+        client.post().uri("/api/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new BookmarkController.CreateBookmarkRequest("", "No URL", null))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void deletingABookmarkRemovesIt() {
+        create("https://spring.io", "Spring", null);
+        var id = repository.findAll().getFirst().id();
+
+        client.delete().uri("/api/bookmarks/" + id).exchange()
+                .expectStatus().isNoContent();
+
+        client.get().uri("/api/bookmarks/" + id).exchange()
+                .expectStatus().isNotFound();
+    }
+
+    private void create(String url, String title, String tags) {
+        client.post().uri("/api/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new BookmarkController.CreateBookmarkRequest(url, title, tags))
+                .exchange()
+                .expectStatus().isCreated();
+    }
+}
