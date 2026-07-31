@@ -22,6 +22,11 @@ public class BookmarkController {
         return service.findAll(unread);
     }
 
+    @GetMapping(params = "tag")
+    public List<Bookmark> findByTag(@RequestParam String tag) {
+        return service.findByTag(tag);
+    }
+
     @GetMapping("/{id}")
     public Bookmark findById(@PathVariable Long id) {
         return service.findById(id);

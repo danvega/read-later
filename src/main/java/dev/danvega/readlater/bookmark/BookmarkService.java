@@ -18,6 +18,10 @@ public class BookmarkService {
         return unreadOnly ? repository.findByReadFalse() : repository.findAll();
     }
 
+    public List<Bookmark> findByTag(String tag) {
+        return repository.findByTag(tag);
+    }
+
     public Bookmark findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BookmarkNotFoundException(id));
