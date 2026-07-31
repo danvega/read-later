@@ -1,50 +1,46 @@
-# read-later
+# read-later — Step 0: Gated
 
-A tiny read-later bookmark API — the companion repo for the **Steps of AI Adoption** video.
+> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
+> Next: `step-01-assisted`
 
-📺 Watch the video: _coming soon_
+## Where you are
 
-This app is deliberately small: one entity, a REST API, a service layer. The app is not the point —
-it's the codebase we use to climb [Boris Cherny's Steps of AI Adoption](https://x.com/bcherny/status/2077929379661844559),
-from one carefully babysat AI agent to a trusted parallel fleet. Each step of the climb is a git tag,
-so you can check out any point and follow along.
+The whole AI toolbox at this step is a chat window in a browser. No agent in the repo,
+no AI in the IDE. When you want help with a feature, you ask claude.ai, copy the code it
+gives you, and paste it in yourself. Outputs only exist where you put them.
 
-## The ladder
+The app: one entity, a REST API, a service layer, two thin slice tests. Working, lightly
+tested, no guardrails.
 
-| Tag | Step | What changes |
-|-----|------|--------------|
-| `beat-0` | Starting point | The app as most codebases are: working, lightly tested, no guardrails |
-| `beat-1-assisted` | Step 1 — Assisted | One agent, plan mode, a human reviewing every line |
-| `beat-2-verify-loop` | The guardrail | An honest test suite + `./mvnw verify` — the agent can now check its own work |
-| `beat-3-parallel` | Step 2 — Parallel | Three agents on worktrees behind automated review |
-| `beat-4-loop` | Step 3 — Supervised autonomy | A loop works the backlog unattended |
+Try it: ask claude.ai to add an endpoint that returns the count of unread bookmarks to
+this app, and paste its code in by hand. Then throw it away with `git restore .` and
+notice what you just did.
 
-## Running it
+## The bottleneck
 
-Requires Java 25+ and Docker (Postgres runs via Docker Compose, started automatically).
+You are the transport layer. Every line flows through your clipboard and your judgment.
+The AI can write code, but it can't see your codebase, run your tests, or check its own
+work. What usually holds people here isn't skill, it's process: approval gates, a
+cost-per-token mindset, no path for AI to touch the repo directly.
+
+## Moving to Step 1
+
+Put an agent where the code lives. Claude Code in the IDE, the CLI, or the desktop app
+can read this repo, make the change in place, and show you the diff.
+
+```bash
+git switch step-01-assisted
+```
+
+## Run it
+
+Requires Java 25+ and Docker (Postgres starts via Docker Compose).
 
 ```bash
 ./mvnw spring-boot:run
+./mvnw verify
 ```
 
-The API lives at `http://localhost:8080/api/bookmarks`:
+Verify is green. But look at what the tests actually check before you trust that green.
 
-```bash
-# save something to read later
-curl -X POST localhost:8080/api/bookmarks \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://spring.io/blog", "title": "Spring Blog", "tags": "java,spring"}'
-
-# what's still unread?
-curl "localhost:8080/api/bookmarks?unread=true"
-
-# mark it read
-curl -X PATCH localhost:8080/api/bookmarks/1/read
-```
-
-## Following along
-
-```bash
-git checkout beat-0    # start where the video starts
-./mvnw verify          # green at every tag — that's the rule
-```
+You are not behind. This is a real step on the map, and it is where the climb starts.
