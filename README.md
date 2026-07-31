@@ -1,46 +1,48 @@
-# read-later — Step 0: Gated
+# read-later — Step 1: Assisted
 
 > Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
-> Next: `step-01-assisted`
+> Previous: `step-00-gated` · Next: `step-02-parallel`
 
 ## Where you are
 
-The whole AI toolbox at this step is a chat window in a browser. No agent in the repo,
-no AI in the IDE. When you want help with a feature, you ask claude.ai, copy the code it
-gives you, and paste it in yourself. Outputs only exist where you put them.
+One engineer, one agent: a fast pair programmer. You run one session at a time, plan
+mode on, and you review almost every change before it merges. A change that used to fill
+an afternoon becomes something you finish between meetings.
 
-The app: one entity, a REST API, a service layer, two thin slice tests. Working, lightly
-tested, no guardrails.
-
-Try it: ask claude.ai to add an endpoint that returns the count of unread bookmarks to
-this app, and paste its code in by hand. Then throw it away with `git restore .` and
-notice what you just did.
+The history on this branch tells the honest version. The agent added find-by-tag with a
+`LIKE '%java%'` query, so searching `java` also matched `javascript`. No test caught it,
+because no test covered the query. A human reading the diff caught it. The next commit
+is the fix.
 
 ## The bottleneck
 
-You are the transport layer. Every line flows through your clipboard and your judgment.
-The AI can write code, but it can't see your codebase, run your tests, or check its own
-work. What usually holds people here isn't skill, it's process: approval gates, a
-cost-per-token mindset, no path for AI to touch the repo directly.
+Your attention. The agent already took the typing; what it can't take yet is the
+checking. You are the verification loop, and there is only one of you. Work is
+synchronous: you sit and watch instead of moving to the next task. That's the ceiling
+of this step, not a failure.
 
-## Moving to Step 1
+## Moving to Step 2
 
-Put an agent where the code lives. Claude Code in the IDE, the CLI, or the desktop app
-can read this repo, make the change in place, and show you the diff.
+You need three things before you can trust more than one agent at a time, and the last
+commits on this branch build them:
+
+- **A self-verification loop you trust.** `BookmarkApiIntegrationTest` runs every
+  endpoint against a real Postgres via Testcontainers. `tagSearchMatchesWholeTagsOnly`
+  is the test that would have caught the bug above. `./mvnw verify` green now means the
+  API works.
+- **A definition of done agents follow.** `CLAUDE.md`: verify passes, never weaken a
+  test, no merge without an independent review pass.
+- **CI as the floor.** The same verify runs on every push, for humans and agents alike.
+
+Then: run more than one agent, auto mode on, and let the gates do the first pass.
 
 ```bash
-git switch step-01-assisted
+git switch step-02-parallel
 ```
 
 ## Run it
 
-Requires Java 25+ and Docker (Postgres starts via Docker Compose).
-
 ```bash
 ./mvnw spring-boot:run
-./mvnw verify
+./mvnw verify   # Docker required from this branch on (Testcontainers)
 ```
-
-Verify is green. But look at what the tests actually check before you trust that green.
-
-You are not behind. This is a real step on the map, and it is where the climb starts.
