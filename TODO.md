@@ -10,5 +10,5 @@ the repo is public.
 - [x] CSV import: `POST /api/bookmarks/import` accepts a CSV body of `url,title,tags` rows
       and reports how many were imported
 - [x] Pagination: `page` and `size` params on `GET /api/bookmarks`, newest first
-- [ ] Duplicate detection: creating a bookmark with a url that already exists returns 409
+- [x] Duplicate detection: creating a bookmark with a url that already exists returns 409
 - [ ] Stats endpoint: `GET /api/bookmarks/stats` returns total, unread, and archived counts
