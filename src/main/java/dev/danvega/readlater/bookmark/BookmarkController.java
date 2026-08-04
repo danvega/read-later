@@ -1,8 +1,10 @@
 package dev.danvega.readlater.bookmark;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,13 +20,25 @@ public class BookmarkController {
     }
 
     @GetMapping
-    public List<Bookmark> findAll(@RequestParam(defaultValue = "false") boolean unread) {
-        return service.findAll(unread);
+    public List<Bookmark> findAll(@RequestParam(defaultValue = "false") boolean unread,
+                                  @RequestParam(defaultValue = "0") @Min(0) int page,
+                                  @RequestParam(defaultValue = "20") @Min(1) int size) {
+        return service.findAll(unread, page, size);
     }
 
-    @GetMapping(params = "tag")
+    @GetMapping(params = {"tag", "!q"})
     public List<Bookmark> findByTag(@RequestParam String tag) {
         return service.findByTag(tag);
+    }
+
+    @GetMapping(params = "q")
+    public List<Bookmark> search(@RequestParam String q) {
+        return service.search(q);
+    }
+
+    @GetMapping("/stats")
+    public BookmarkStats stats() {
+        return service.stats();
     }
 
     @GetMapping("/{id}")
@@ -38,9 +52,24 @@ public class BookmarkController {
         return service.create(request.url(), request.title(), request.tags());
     }
 
+    @PostMapping(value = "/import", consumes = {"text/csv", MediaType.TEXT_PLAIN_VALUE})
+    public BookmarkService.ImportSummary importCsv(@RequestBody String csv) {
+        return service.importCsv(csv);
+    }
+
     @PatchMapping("/{id}/read")
     public Bookmark markRead(@PathVariable Long id) {
         return service.markRead(id);
+    }
+
+    @PostMapping("/{id}/archive")
+    public Bookmark archive(@PathVariable Long id) {
+        return service.archive(id);
+    }
+
+    @PostMapping("/{id}/unarchive")
+    public Bookmark unarchive(@PathVariable Long id) {
+        return service.unarchive(id);
     }
 
     @DeleteMapping("/{id}")
