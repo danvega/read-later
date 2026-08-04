@@ -223,6 +223,80 @@ class BookmarkApiIntegrationTest {
                 .expectStatus().isNotFound();
     }
 
+    @Test
+    void csvImportCreatesBookmarksAndReportsCount() {
+        var csv = """
+                https://spring.io/blog,Spring Blog,java,spring
+                https://danvega.dev,Dan's blog,java
+                https://news.ycombinator.com,Hacker News,
+                """;
+
+        client.post().uri("/api/bookmarks/import")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csv)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.imported").isEqualTo(3);
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(3);
+    }
+
+    @Test
+    void csvImportKeepsEverythingAfterTheSecondCommaAsTags() {
+        client.post().uri("/api/bookmarks/import")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body("https://spring.io/blog,Spring Blog,java,spring,web")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.imported").isEqualTo(1);
+
+        client.get().uri("/api/bookmarks?tag=spring").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].tags").isEqualTo("java,spring,web");
+    }
+
+    @Test
+    void csvImportNormalizesSpacesAroundTags() {
+        client.post().uri("/api/bookmarks/import")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body("https://spring.io/blog,Spring Blog,java, spring")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.imported").isEqualTo(1);
+
+        client.get().uri("/api/bookmarks?tag=spring").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].tags").isEqualTo("java,spring");
+    }
+
+    @Test
+    void csvImportSkipsHeaderAndBlankLines() {
+        var csv = """
+                url,title,tags
+                https://spring.io/blog,Spring Blog,java
+
+                https://danvega.dev,Dan's blog,java
+                """;
+
+        client.post().uri("/api/bookmarks/import")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csv)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.imported").isEqualTo(2);
+    }
+
     private void create(String url, String title, String tags) {
         client.post().uri("/api/bookmarks")
                 .contentType(MediaType.APPLICATION_JSON)
