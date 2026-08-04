@@ -36,6 +36,11 @@ public class BookmarkController {
         return service.search(q);
     }
 
+    @GetMapping("/stats")
+    public BookmarkStats stats() {
+        return service.stats();
+    }
+
     @GetMapping("/{id}")
     public Bookmark findById(@PathVariable Long id) {
         return service.findById(id);

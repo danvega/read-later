@@ -17,4 +17,13 @@ public interface BookmarkRepository extends ListCrudRepository<Bookmark, Long> {
 
     @Query("SELECT * FROM bookmark WHERE title ILIKE '%' || :query || '%' OR url ILIKE '%' || :query || '%'")
     List<Bookmark> search(String query);
+
+    // one query so the three counts come from the same snapshot
+    @Query(value = """
+            SELECT COUNT(*) AS total,
+                   COUNT(*) FILTER (WHERE NOT read AND NOT archived) AS unread,
+                   COUNT(*) FILTER (WHERE archived) AS archived
+            FROM bookmark
+            """, rowMapperClass = BookmarkStats.Mapper.class)
+    BookmarkStats stats();
 }

@@ -300,6 +300,36 @@ class BookmarkApiIntegrationTest {
     }
 
     @Test
+    void statsReportsTotalUnreadAndArchivedCounts() {
+        create("https://spring.io", "Spring", null);
+        create("https://danvega.dev", "Dan's blog", null);
+        create("https://news.ycombinator.com", "Hacker News", null);
+
+        client.patch().uri("/api/bookmarks/" + idOf("https://spring.io") + "/read").exchange()
+                .expectStatus().isOk();
+        client.post().uri("/api/bookmarks/" + idOf("https://danvega.dev") + "/archive").exchange()
+                .expectStatus().isOk();
+
+        // the archived bookmark is unread but must not count as unread
+        client.get().uri("/api/bookmarks/stats").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.total").isEqualTo(3)
+                .jsonPath("$.unread").isEqualTo(1)
+                .jsonPath("$.archived").isEqualTo(1);
+    }
+
+    @Test
+    void statsOnEmptyDatabaseReturnsZeros() {
+        client.get().uri("/api/bookmarks/stats").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.total").isEqualTo(0)
+                .jsonPath("$.unread").isEqualTo(0)
+                .jsonPath("$.archived").isEqualTo(0);
+    }
+
+    @Test
     void creatingDuplicateUrlReturns409() {
         create("https://spring.io/blog", "Spring Blog", "java,spring");
 
@@ -415,6 +445,14 @@ class BookmarkApiIntegrationTest {
     void zeroSizeIsRejected() {
         client.get().uri("/api/bookmarks?size=0").exchange()
                 .expectStatus().isBadRequest();
+    }
+
+    private Long idOf(String url) {
+        return repository.findAll().stream()
+                .filter(bookmark -> bookmark.url().equals(url))
+                .findFirst()
+                .orElseThrow()
+                .id();
     }
 
     private void create(String url, String title, String tags) {

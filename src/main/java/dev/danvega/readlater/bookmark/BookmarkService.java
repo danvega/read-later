@@ -87,6 +87,10 @@ public class BookmarkService {
     public record ImportSummary(int imported, int skipped) {
     }
 
+    public BookmarkStats stats() {
+        return repository.stats();
+    }
+
     // tags are stored as a comma-separated string with no spaces
     private String normalizeTags(String raw) {
         var joined = Arrays.stream(raw.split(","))
