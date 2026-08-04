@@ -1,5 +1,6 @@
 package dev.danvega.readlater.bookmark;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -44,14 +45,21 @@ public class BookmarkService {
     public Bookmark create(String url, String title, String tags) {
         var effectiveTitle = (title == null || title.isBlank()) ? url : title;
         var bookmark = new Bookmark(null, url, effectiveTitle, tags, false, false, Instant.now());
-        return repository.save(bookmark);
+        try {
+            return repository.save(bookmark);
+        } catch (DuplicateKeyException e) {
+            throw new DuplicateBookmarkException(url, e);
+        }
     }
 
-    public int importCsv(String csv) {
+    // each create commits on its own; do not wrap this method in @Transactional,
+    // the first duplicate would abort the transaction and fail the whole batch
+    public ImportSummary importCsv(String csv) {
         if (csv == null || csv.isBlank()) {
-            return 0;
+            return new ImportSummary(0, 0);
         }
         int imported = 0;
+        int skipped = 0;
         for (String line : csv.split("\\R")) {
             var trimmed = line.trim();
             if (trimmed.isEmpty() || trimmed.toLowerCase().startsWith("url,")) {
@@ -66,10 +74,17 @@ public class BookmarkService {
             }
             var title = parts.length > 1 ? parts[1].trim() : "";
             var tags = parts.length > 2 ? normalizeTags(parts[2]) : null;
-            create(url, title, tags);
-            imported++;
+            try {
+                create(url, title, tags);
+                imported++;
+            } catch (DuplicateBookmarkException e) {
+                skipped++;
+            }
         }
-        return imported;
+        return new ImportSummary(imported, skipped);
+    }
+
+    public record ImportSummary(int imported, int skipped) {
     }
 
     // tags are stored as a comma-separated string with no spaces

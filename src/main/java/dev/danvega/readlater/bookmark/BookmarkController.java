@@ -48,8 +48,8 @@ public class BookmarkController {
     }
 
     @PostMapping(value = "/import", consumes = {"text/csv", MediaType.TEXT_PLAIN_VALUE})
-    public ImportResult importCsv(@RequestBody String csv) {
-        return new ImportResult(service.importCsv(csv));
+    public BookmarkService.ImportSummary importCsv(@RequestBody String csv) {
+        return service.importCsv(csv);
     }
 
     @PatchMapping("/{id}/read")
@@ -74,8 +74,5 @@ public class BookmarkController {
     }
 
     public record CreateBookmarkRequest(@NotBlank String url, String title, String tags) {
-    }
-
-    public record ImportResult(int imported) {
     }
 }

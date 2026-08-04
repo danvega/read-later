@@ -300,6 +300,52 @@ class BookmarkApiIntegrationTest {
     }
 
     @Test
+    void creatingDuplicateUrlReturns409() {
+        create("https://spring.io/blog", "Spring Blog", "java,spring");
+
+        client.post().uri("/api/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new BookmarkController.CreateBookmarkRequest(
+                        "https://spring.io/blog", "Same url again", null))
+                .exchange()
+                .expectStatus().isEqualTo(409);
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("Spring Blog");
+    }
+
+    @Test
+    void csvImportSkipsDuplicateUrls() {
+        create("https://spring.io/blog", "Spring Blog", null);
+
+        var csv = """
+                https://spring.io/blog,Already bookmarked,
+                https://danvega.dev,Dan's blog,java
+                https://danvega.dev,Duplicate inside the file,
+                """;
+
+        client.post().uri("/api/bookmarks/import")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csv)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.imported").isEqualTo(1)
+                .jsonPath("$.skipped").isEqualTo(2);
+
+        // newest first: the imported row, then the pre-existing one, both untouched
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(2)
+                .jsonPath("$[0].title").isEqualTo("Dan's blog")
+                .jsonPath("$[1].title").isEqualTo("Spring Blog");
+    }
+
+    @Test
     void paginationReturnsNewestFirst() {
         create("https://spring.io", "First", null);
         create("https://danvega.dev", "Second", null);
