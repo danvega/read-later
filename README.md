@@ -1,6 +1,7 @@
-# read-later — Step 0: Gated
+# Step 0: Gated
 
-> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
+> The read-later companion repo for the **Steps of AI Adoption** video.
+> Watch the video: _coming soon_.
 > Next: `step-01-assisted`
 
 ## Where you are
