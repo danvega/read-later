@@ -1,58 +1,62 @@
-# read-later
+# read-later — Step 2: Parallel
 
-A tiny read-later bookmark API — the companion repo for the **Steps of AI Adoption** video.
+> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
+> Previous: `step-01-assisted` · Next: `step-03-autonomy`
 
-📺 Watch the video: _coming soon_
+## Where you are
 
-This app is deliberately small: one entity, a REST API, a service layer. The app is not the point —
-it's the codebase we use to climb [Boris Cherny's Steps of AI Adoption](https://x.com/bcherny/status/2077929379661844559),
-from copy-pasting out of a chat window to a trusted parallel fleet. Each step is a branch. Every
-branch README answers the same three questions: where you are, what the bottleneck is, and what
-you build to move up.
+One engineer orchestrating a small fleet. Three agents, each in its own git worktree,
+built three features at the same time: archive, full-text search, and CSV import.
+Auto-accept was on. Nobody read their keystrokes.
 
-## The ladder
+The gates did the first pass instead. CLAUDE.md makes "done" mean: `./mvnw verify` is
+green against real Postgres, and a fresh subagent has adversarially reviewed the diff.
+The human reviews final diffs (mostly the test changes), merges, and ticks the box.
 
-| Branch | Step | The bottleneck there |
-|--------|------|----------------------|
-| `step-00-gated` | Step 0 — Gated | You are the transport layer between a chat window and the repo |
-| `step-01-assisted` | Step 1 — Assisted | Your attention: one agent, and you verify everything (this branch ends by building the verify loop that unlocks Step 2) |
-| `step-02-parallel` | Step 2 — Parallel | Reviewing output: the fleet writes more than you can read, so the gates do the first pass |
-| `step-03-autonomy` | Step 3 — Supervised autonomy | Trust in the loop: work happens while nobody watches |
+Look at the history: three merges, zero conflicts. Separable tasks isolate merges.
 
-Step 4 (AI-native: steering by intent, agents kicking off agents) has no branch. We're not
-there yet, and that's the honest part of the map.
+## The bottleneck
 
-`main` holds the finished code. Each branch holds the app as it stood at the end of that step.
+Reviewing output. You write almost no code, but you sit between every finished task and
+the branch: gate, merge, tick, repeat. You're also the one prompting and steering as you
+juggle sessions. The fleet works in parallel; the integration still runs through you.
 
-## Running it
+## Moving to Step 3
 
-Requires Java 25+ and Docker (Postgres runs via Docker Compose, started automatically).
+Stop being the person who kicks off and lands every task:
+
+- Work is already broken into separable backlog items (TODO.md); the remaining three
+  are still open on purpose.
+- The gates already run without a human: verify, adversarial review, CI.
+- So hand the backlog to a loop and leave the room. One agent, on this branch's
+  successor, picks up an item, lands it green, ticks the box, and repeats, with nobody
+  watching.
+
+```bash
+git switch step-03-autonomy
+```
+
+## Run it
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-The API lives at `http://localhost:8080/api/bookmarks`:
-
 ```bash
-# save something to read later
-curl -X POST localhost:8080/api/bookmarks \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://spring.io/blog", "title": "Spring Blog", "tags": "java,spring"}'
+# search across title and url
+curl "localhost:8080/api/bookmarks?q=spring"
 
-# what's still unread?
-curl "localhost:8080/api/bookmarks?unread=true"
+# archive one
+curl -X POST localhost:8080/api/bookmarks/1/archive
 
-# mark it read
-curl -X PATCH localhost:8080/api/bookmarks/1/read
+# import a few at once
+curl -X POST localhost:8080/api/bookmarks/import \
+  -H "Content-Type: text/csv" \
+  -d 'https://spring.io/blog,Spring Blog,java,spring'
 ```
 
-## Following along
+## Verify it
 
 ```bash
-git switch step-00-gated   # start where the video starts
-./mvnw verify              # green on every branch — that's the rule
+./mvnw verify   # 20 tests, real Postgres, Docker required
 ```
-
-You are not behind. You are at a step. Find the branch that matches how you work with AI today,
-read its bottleneck, and build what it says to move up. The ladder is a map, not a scoreboard.
