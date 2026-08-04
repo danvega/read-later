@@ -11,4 +11,4 @@ the repo is public.
       and reports how many were imported
 - [x] Pagination: `page` and `size` params on `GET /api/bookmarks`, newest first
 - [x] Duplicate detection: creating a bookmark with a url that already exists returns 409
-- [ ] Stats endpoint: `GET /api/bookmarks/stats` returns total, unread, and archived counts
+- [x] Stats endpoint: `GET /api/bookmarks/stats` returns total, unread, and archived counts
