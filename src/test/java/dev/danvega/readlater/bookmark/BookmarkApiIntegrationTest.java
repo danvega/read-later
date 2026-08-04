@@ -89,6 +89,68 @@ class BookmarkApiIntegrationTest {
     }
 
     @Test
+    void archivedBookmarkIsExcludedFromDefaultList() {
+        create("https://spring.io", "Spring", null);
+        create("https://danvega.dev", "Dan's blog", null);
+
+        var id = repository.findAll().getFirst().id();
+        client.post().uri("/api/bookmarks/" + id + "/archive").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.archived").isEqualTo(true);
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1);
+
+        client.get().uri("/api/bookmarks/" + id).exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.archived").isEqualTo(true);
+    }
+
+    @Test
+    void unarchiveReturnsBookmarkToDefaultList() {
+        create("https://spring.io", "Spring", null);
+        var id = repository.findAll().getFirst().id();
+
+        client.post().uri("/api/bookmarks/" + id + "/archive").exchange()
+                .expectStatus().isOk();
+
+        client.post().uri("/api/bookmarks/" + id + "/unarchive").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.archived").isEqualTo(false);
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1);
+    }
+
+    @Test
+    void archivedBookmarkIsExcludedFromUnreadList() {
+        create("https://spring.io", "Spring", null);
+        create("https://danvega.dev", "Dan's blog", null);
+
+        var id = repository.findAll().getFirst().id();
+        client.post().uri("/api/bookmarks/" + id + "/archive").exchange()
+                .expectStatus().isOk();
+
+        client.get().uri("/api/bookmarks?unread=true").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1);
+    }
+
+    @Test
+    void archivingMissingBookmarkReturns404() {
+        client.post().uri("/api/bookmarks/999/archive").exchange()
+                .expectStatus().isNotFound();
+    }
+
+    @Test
     void missingBookmarkReturns404() {
         client.get().uri("/api/bookmarks/999").exchange()
                 .expectStatus().isNotFound();
