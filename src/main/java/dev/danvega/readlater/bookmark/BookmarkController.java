@@ -3,6 +3,7 @@ package dev.danvega.readlater.bookmark;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,11 @@ public class BookmarkController {
         return service.create(request.url(), request.title(), request.tags());
     }
 
+    @PostMapping(value = "/import", consumes = {"text/csv", MediaType.TEXT_PLAIN_VALUE})
+    public ImportResult importCsv(@RequestBody String csv) {
+        return new ImportResult(service.importCsv(csv));
+    }
+
     @PatchMapping("/{id}/read")
     public Bookmark markRead(@PathVariable Long id) {
         return service.markRead(id);
@@ -50,5 +56,8 @@ public class BookmarkController {
     }
 
     public record CreateBookmarkRequest(@NotBlank String url, String title, String tags) {
+    }
+
+    public record ImportResult(int imported) {
     }
 }
