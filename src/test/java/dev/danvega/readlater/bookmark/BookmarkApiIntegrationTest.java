@@ -13,6 +13,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.Instant;
+
 /**
  * The honest test suite: every endpoint against a real Postgres.
  * If ./mvnw verify is green, the API works. That is the whole guardrail.
@@ -295,6 +297,78 @@ class BookmarkApiIntegrationTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.imported").isEqualTo(2);
+    }
+
+    @Test
+    void paginationReturnsNewestFirst() {
+        create("https://spring.io", "First", null);
+        create("https://danvega.dev", "Second", null);
+        create("https://news.ycombinator.com", "Third", null);
+
+        client.get().uri("/api/bookmarks?page=0&size=2").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(2)
+                .jsonPath("$[0].title").isEqualTo("Third")
+                .jsonPath("$[1].title").isEqualTo("Second");
+
+        client.get().uri("/api/bookmarks?page=1&size=2").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("First");
+    }
+
+    @Test
+    void pageBeyondTheEndReturnsEmptyList() {
+        create("https://spring.io", "Spring", null);
+
+        client.get().uri("/api/bookmarks?page=5&size=2").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(0);
+    }
+
+    @Test
+    void paginationCombinesWithUnreadFilter() {
+        create("https://spring.io", "Spring", null);
+        create("https://danvega.dev", "Dan's blog", null);
+
+        var id = repository.findAll().getFirst().id();
+        client.patch().uri("/api/bookmarks/" + id + "/read").exchange()
+                .expectStatus().isOk();
+
+        client.get().uri("/api/bookmarks?unread=true&page=0&size=1").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("Dan's blog");
+    }
+
+    @Test
+    void defaultListIsCappedAtTwentyNewestFirst() {
+        for (int i = 1; i <= 21; i++) {
+            repository.save(new Bookmark(
+                    null, "https://example.com/" + i, "Bookmark " + i, null, false, false, Instant.now()));
+        }
+
+        client.get().uri("/api/bookmarks").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(20)
+                .jsonPath("$[0].title").isEqualTo("Bookmark 21");
+    }
+
+    @Test
+    void negativePageIsRejected() {
+        client.get().uri("/api/bookmarks?page=-1").exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void zeroSizeIsRejected() {
+        client.get().uri("/api/bookmarks?size=0").exchange()
+                .expectStatus().isBadRequest();
     }
 
     private void create(String url, String title, String tags) {

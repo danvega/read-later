@@ -1,6 +1,7 @@
 package dev.danvega.readlater.bookmark;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,8 +20,10 @@ public class BookmarkController {
     }
 
     @GetMapping
-    public List<Bookmark> findAll(@RequestParam(defaultValue = "false") boolean unread) {
-        return service.findAll(unread);
+    public List<Bookmark> findAll(@RequestParam(defaultValue = "false") boolean unread,
+                                  @RequestParam(defaultValue = "0") @Min(0) int page,
+                                  @RequestParam(defaultValue = "20") @Min(1) int size) {
+        return service.findAll(unread, page, size);
     }
 
     @GetMapping(params = {"tag", "!q"})

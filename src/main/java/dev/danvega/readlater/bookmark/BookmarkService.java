@@ -1,5 +1,7 @@
 package dev.danvega.readlater.bookmark;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -10,14 +12,20 @@ import java.util.stream.Collectors;
 @Service
 public class BookmarkService {
 
+    // id breaks ties when two bookmarks share a createdAt timestamp
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+
     private final BookmarkRepository repository;
 
     public BookmarkService(BookmarkRepository repository) {
         this.repository = repository;
     }
 
-    public List<Bookmark> findAll(boolean unreadOnly) {
-        return unreadOnly ? repository.findByReadFalseAndArchivedFalse() : repository.findByArchivedFalse();
+    public List<Bookmark> findAll(boolean unreadOnly, int page, int size) {
+        var pageable = PageRequest.of(page, size, NEWEST_FIRST);
+        return unreadOnly
+                ? repository.findByReadFalseAndArchivedFalse(pageable)
+                : repository.findByArchivedFalse(pageable);
     }
 
     public List<Bookmark> findByTag(String tag) {
