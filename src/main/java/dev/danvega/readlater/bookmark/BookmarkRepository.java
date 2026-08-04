@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface BookmarkRepository extends ListCrudRepository<Bookmark, Long> {
 
-    List<Bookmark> findByReadFalse();
+    List<Bookmark> findByArchivedFalse();
+
+    List<Bookmark> findByReadFalseAndArchivedFalse();
 
     @Query("SELECT * FROM bookmark WHERE :tag = ANY(string_to_array(tags, ','))")
     List<Bookmark> findByTag(String tag);

@@ -25,7 +25,7 @@ class BookmarkControllerTest {
 
     @Test
     void shouldReturnBookmarks() {
-        var bookmark = new Bookmark(1L, "https://spring.io", "Spring", "java,spring", false, Instant.now());
+        var bookmark = new Bookmark(1L, "https://spring.io", "Spring", "java,spring", false, false, Instant.now());
         when(service.findAll(false)).thenReturn(List.of(bookmark));
 
         assertThat(mvc.get().uri("/api/bookmarks"))
@@ -36,7 +36,7 @@ class BookmarkControllerTest {
 
     @Test
     void shouldCreateBookmark() {
-        var bookmark = new Bookmark(1L, "https://spring.io", "Spring", null, false, Instant.now());
+        var bookmark = new Bookmark(1L, "https://spring.io", "Spring", null, false, false, Instant.now());
         when(service.create(any(), any(), any())).thenReturn(bookmark);
 
         assertThat(mvc.post().uri("/api/bookmarks")

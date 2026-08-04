@@ -10,9 +10,18 @@ public record Bookmark(
         String title,
         String tags,
         boolean read,
+        boolean archived,
         Instant createdAt) {
 
     public Bookmark markRead() {
-        return new Bookmark(id, url, title, tags, true, createdAt);
+        return new Bookmark(id, url, title, tags, true, archived, createdAt);
+    }
+
+    public Bookmark archive() {
+        return new Bookmark(id, url, title, tags, read, true, createdAt);
+    }
+
+    public Bookmark unarchive() {
+        return new Bookmark(id, url, title, tags, read, false, createdAt);
     }
 }

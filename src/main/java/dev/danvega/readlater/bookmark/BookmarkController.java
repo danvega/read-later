@@ -43,6 +43,16 @@ public class BookmarkController {
         return service.markRead(id);
     }
 
+    @PostMapping("/{id}/archive")
+    public Bookmark archive(@PathVariable Long id) {
+        return service.archive(id);
+    }
+
+    @PostMapping("/{id}/unarchive")
+    public Bookmark unarchive(@PathVariable Long id) {
+        return service.unarchive(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

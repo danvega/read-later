@@ -15,7 +15,7 @@ public class BookmarkService {
     }
 
     public List<Bookmark> findAll(boolean unreadOnly) {
-        return unreadOnly ? repository.findByReadFalse() : repository.findAll();
+        return unreadOnly ? repository.findByReadFalseAndArchivedFalse() : repository.findByArchivedFalse();
     }
 
     public List<Bookmark> findByTag(String tag) {
@@ -29,12 +29,20 @@ public class BookmarkService {
 
     public Bookmark create(String url, String title, String tags) {
         var effectiveTitle = (title == null || title.isBlank()) ? url : title;
-        var bookmark = new Bookmark(null, url, effectiveTitle, tags, false, Instant.now());
+        var bookmark = new Bookmark(null, url, effectiveTitle, tags, false, false, Instant.now());
         return repository.save(bookmark);
     }
 
     public Bookmark markRead(Long id) {
         return repository.save(findById(id).markRead());
+    }
+
+    public Bookmark archive(Long id) {
+        return repository.save(findById(id).archive());
+    }
+
+    public Bookmark unarchive(Long id) {
+        return repository.save(findById(id).unarchive());
     }
 
     public void delete(Long id) {
