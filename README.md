@@ -1,6 +1,7 @@
-# read-later — Step 1: Assisted
+# Step 1: Assisted
 
-> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
+> The read-later companion repo for the **Steps of AI Adoption** video.
+> Watch the video: _coming soon_.
 > Previous: `step-00-gated` · Next: `step-02-parallel`
 
 ## Where you are
@@ -30,9 +31,10 @@ commits on this branch build them:
   endpoint against a real Postgres via Testcontainers. `tagSearchMatchesWholeTagsOnly`
   is the test that would have caught the bug above. `./mvnw verify` green now means the
   API works.
-- **A definition of done agents follow.** `CLAUDE.md`: verify passes, never weaken a
-  test, no merge without an independent review pass.
-- **CI as the floor.** The same verify runs on every push, for humans and agents alike.
+- **A definition of done agents follow.** `CLAUDE.md`: verify passes, and never weaken
+  a test to get there. Step 2 adds an independent review gate on top.
+- **CI as the floor.** The same verify runs on every pull request and every push to
+  main, for humans and agents alike.
 
 Then: run more than one agent, auto mode on, and let the gates do the first pass.
 
