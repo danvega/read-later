@@ -13,6 +13,8 @@ agent that did not write the change.
 ## Conventions
 
 - Everything bookmark-related lives in the `bookmark` package.
+- TODO.md is only ever edited on `main`, never in a worktree. Check an item off only
+  after its change has landed on `main`.
 - Tags are a comma-separated string with no spaces (example: `java,spring`).
 - Every new endpoint gets coverage in `BookmarkApiIntegrationTest` against real Postgres.
 - Flyway migrations: next version = highest existing + 1. Never edit an applied migration.
