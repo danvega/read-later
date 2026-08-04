@@ -6,7 +6,8 @@ read-later is a small Spring Boot 4 bookmark API. Java 25, Maven, Postgres via D
 
 A change is done when `./mvnw verify` passes. Run it before you say you are finished.
 If it fails, fix the failure. Never skip, disable, or weaken a test to get to green.
-When it is green, commit with a clear message.
+When it is green, have a fresh subagent review your diff adversarially and address
+what it finds. Then commit with a clear message.
 
 No branch merges without an automated code review pass. The reviewer is a separate
 agent that did not write the change.
