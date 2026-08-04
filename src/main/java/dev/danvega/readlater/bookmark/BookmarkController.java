@@ -22,9 +22,14 @@ public class BookmarkController {
         return service.findAll(unread);
     }
 
-    @GetMapping(params = "tag")
+    @GetMapping(params = {"tag", "!q"})
     public List<Bookmark> findByTag(@RequestParam String tag) {
         return service.findByTag(tag);
+    }
+
+    @GetMapping(params = "q")
+    public List<Bookmark> search(@RequestParam String q) {
+        return service.search(q);
     }
 
     @GetMapping("/{id}")

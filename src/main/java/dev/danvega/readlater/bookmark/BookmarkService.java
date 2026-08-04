@@ -22,6 +22,10 @@ public class BookmarkService {
         return repository.findByTag(tag);
     }
 
+    public List<Bookmark> search(String query) {
+        return repository.search(query);
+    }
+
     public Bookmark findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BookmarkNotFoundException(id));

@@ -11,4 +11,7 @@ public interface BookmarkRepository extends ListCrudRepository<Bookmark, Long> {
 
     @Query("SELECT * FROM bookmark WHERE :tag = ANY(string_to_array(tags, ','))")
     List<Bookmark> findByTag(String tag);
+
+    @Query("SELECT * FROM bookmark WHERE title ILIKE '%' || :query || '%' OR url ILIKE '%' || :query || '%'")
+    List<Bookmark> search(String query);
 }

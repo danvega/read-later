@@ -72,6 +72,52 @@ class BookmarkApiIntegrationTest {
     }
 
     @Test
+    void searchMatchesTitleCaseInsensitively() {
+        create("https://spring.io/blog", "Spring Blog", "java,spring");
+        create("https://developer.mozilla.org", "MDN", "javascript,web");
+
+        client.get().uri("/api/bookmarks?q=SPRING").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("Spring Blog");
+    }
+
+    @Test
+    void searchMatchesUrl() {
+        create("https://danvega.dev/blog", "My Blog", null);
+        create("https://spring.io", "Spring", null);
+
+        client.get().uri("/api/bookmarks?q=danvega").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].url").isEqualTo("https://danvega.dev/blog");
+    }
+
+    @Test
+    void searchWinsWhenCombinedWithTagParam() {
+        create("https://spring.io", "Spring", "java,spring");
+        create("https://danvega.dev", "Dan's blog", "java");
+
+        client.get().uri("/api/bookmarks?q=spring&tag=java").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].title").isEqualTo("Spring");
+    }
+
+    @Test
+    void searchWithNoMatchesReturnsEmptyList() {
+        create("https://spring.io", "Spring", null);
+
+        client.get().uri("/api/bookmarks?q=kubernetes").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(0);
+    }
+
+    @Test
     void unreadFilterExcludesReadBookmarks() {
         create("https://spring.io", "Spring", null);
         create("https://danvega.dev", "Dan's blog", null);
