@@ -1,6 +1,7 @@
-# read-later — Step 2: Parallel
+# Step 2: Parallel
 
-> Companion repo for the **Steps of AI Adoption** video — [watch the video](VIDEO_LINK_PLACEHOLDER).
+> The read-later companion repo for the **Steps of AI Adoption** video.
+> Watch the video: _coming soon_.
 > Previous: `step-01-assisted` · Next: `step-03-autonomy`
 
 ## Where you are
